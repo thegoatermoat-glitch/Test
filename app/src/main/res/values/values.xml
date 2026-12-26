@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Round Cloud</string>
+    <string name="back">Back</string>
+    <string name="home">Home</string>
+    <string name="reload">Reload</string>
+    <string name="view_mode">Change view</string>
+    <string name="wifi_wait">Connecting to Wi-Fi…</string>
+    <string name="wifi_none">No Wi-Fi. Using a slower connection.</string>
+
+    <style name="Round" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <!-- Swipes belong to the game. Leave the app with the watch's crown or home button. -->
+        <item name="android:windowSwipeToDismiss">false</item>
+    </style>
+</resources>
