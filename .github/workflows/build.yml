@@ -5,19 +5,33 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - run: unzip -q RoundCloud.zip
-      - run: bash ./gradlew assembleDebug --stacktrace
+      - name: Build
+        shell: bash
         working-directory: RoundCloud
-      - run: |
+        run: bash ./gradlew assembleDebug --console=plain 2>&1 | tee ../build.log
+      - name: Check
+        run: |
           cp RoundCloud/app/build/outputs/apk/debug/app-debug.apk RoundCloud.apk
-          unzip -l RoundCloud.apk | grep lib/armeabi-v7a/libxul.so
+          unzip -l RoundCloud.apk | tee -a build.log | grep lib/armeabi-v7a/libxul.so
           unzip -l RoundCloud.apk | grep lib/arm64-v8a/libxul.so
-      - run: gh release create "build-$GITHUB_RUN_NUMBER" RoundCloud.apk --title "Round Cloud $GITHUB_RUN_NUMBER"
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Release
+        run: gh release create "build-$GITHUB_RUN_NUMBER" RoundCloud.apk --title "Round Cloud $GITHUB_RUN_NUMBER"
+      - name: Save the error log
+        if: failure()
+        run: |
+          mkdir /tmp/log
+          cp build.log /tmp/log/
+          cd /tmp/log
+          git init -q -b build-log
+          git add build.log
+          git -c user.name=build -c user.email=build@localhost commit -qm "Log for run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" build-log
